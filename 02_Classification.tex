@@ -1,0 +1,129 @@
+\section{Classification}
+
+\subsection*{Metrics}
+
+\subsubsection*{Confusion Matrix}
+
+\includegraphics[width=0.8\columnwidth]{Media/confusion_matrix.png}
+
+(The following definitions are for evaluating the classifier's performance in predicting POSITIVE values)
+\subsubsection*{Accuracy}
+
+\begin{align*}
+    \frac{\text{\# correct predictions}}{\text{\# predictions}}
+\end{align*}
+
+\subsubsection*{Precision}
+
+\begin{align*}
+    p = \frac{\text{\# true positives}}{\text{\# true positives \& false positives}}
+\end{align*}
+
+\subsubsection*{Recall}
+
+\begin{align*}
+    r = \frac{\text{\# true positives}}{\text{\# true positives \& false negatives}}
+\end{align*}
+
+\subsubsection*{$F_1$ Score}
+
+\begin{align*}
+    f = \frac{2}{\frac{1}{\text{precision}}+\frac{1}{\text{recall}}}\\
+    \min(p, r)\leq f\leq\max(p, r)
+\end{align*}
+
+\subsection*{Support Vector Classification (SVC)}
+
+\begin{itemize}
+    \item Binary classifier (predict true/false)
+    \item Model: $y = \beta_0+\beta_1x$
+    \begin{itemize}
+        \item Predict FALSE if $y<0\Longleftrightarrow x<-\frac{\beta_0}{\beta_1}$
+        \item Predict TRUE if $y>0$
+    \end{itemize}
+    \item $y\approx0\Longleftrightarrow$ low confidence\\ (slight penalty also for correct predictions)
+    \item $|y|\gg 0\Longleftrightarrow$ high confidence (high penalty for wrong predictions, no penalty for correct ones)
+    \item Hinge loss:
+    \begin{align*}
+        \begin{cases}
+            \max(0, 1+(\beta_0+\beta_1x_j)) & \text{FALSE}\\
+            \max(0, 1-(\beta_0+\beta_1x_j)) & \text{TRUE}
+        \end{cases}
+    \end{align*}
+    \item Loss function:
+    \begin{align*}
+        C\cdot\sum_{\forall j}\text{Hinge loss}(x_j)+\frac{1}{2}\sum_{j\geq1}\beta_j^2
+    \end{align*}
+    \begin{itemize}
+        \item Note: choose $C$ very large to optimize hinge loss only (no regularization)
+    \end{itemize}
+\end{itemize}
+
+\subsection*{Decision Tree Classification}
+
+\begin{itemize}
+    \item Uses gini index $G$ instead of MSE/MAE
+    \item Estimates probability of a correct prediction
+\end{itemize}
+
+\subsubsection*{Gini Index}
+
+\begin{align*}
+    &G = 1-\sum_{\forall k}p_k^2\\
+    &\text{where } p_k = \frac{\text{\# of instances of class $k$ in node}}{\text{\# of instances in node}}
+\end{align*}
+
+\subsubsection*{Entropy}
+
+\begin{align*}
+    H = -\sum_{\forall k, p_k\neq 0}p_k\cdot\log_{10}(p_k)
+\end{align*}
+
+\begin{itemize}
+    \item $G\downarrow\implies$ more samples in node are of same class (higher confidence)
+    \item Gini impurity faster to compute, otherwise similar results as using entropy
+    \item Tree can also be fitted based on entropy $H$
+\end{itemize}
+
+\subsection*{Logistic Regression}
+
+\begin{itemize}
+    \item Model probability of obtaining outcome based on the predictor $x$
+    \item Example for 3 outcomes $y = \{A, B, C\}$:
+    \begin{align*}
+        &P(A|x) = \frac{e^{\beta_{A,0}+\beta_{A,1}x}}{M}\\
+        &P(B|x) = \frac{e^{\beta_{B,0}+\beta_{B,1}x}}{M}\\
+        &P(C|x) = \frac{e^{\beta_{C,0}+\beta_{C,1}x}}{M}\\
+        &\text{where } M = e^{\beta_{A,0}+\beta_{A,1}x}+e^{\beta_{B,0}+\beta_{B,1}x}+e^{\beta_{C,0}+\beta_{C,1}x}
+    \end{align*}
+    \item Outcome is the one w/ the highest probability
+    \item Objective: max. probability of observing $m$ data sets we have: $P(y_1|x_1)\cdot P(y_2|x_2)\cdot\hdots\cdot P(y_m|x_m)$
+\end{itemize}
+
+\subsection*{Multiclass Classification}
+
+\begin{itemize}
+    \item For predicting more than two possible outcomes
+    \item One-vs-the-Rest (OvR) multiclass strategy:\\
+    create model for each individual outcome (T/F); outcome given by model w/ highest $y$ value
+    \item Example scenario:\\
+    3 categories $y_A, y_B, y_C$:
+\end{itemize}
+
+\subsubsection*{Support Vector Classification Example}
+
+\begin{itemize}
+    \item Outcome is $A$ if $y_A\geq\max(y_B, y_C)\\ \Longleftrightarrow y_A\geq y_B$ \& $y_A\geq y_C$
+\end{itemize}
+
+\subsubsection*{Decision Tree Classification Example}
+
+\includegraphics[width=\columnwidth]{Media/dtc.png}
+
+\begin{itemize}
+    \item Outcome is category corresponding to highest value in leaf node
+\end{itemize}
+
+
+
+

@@ -1,0 +1,113 @@
+\section{Convolutional Neural Networks}
+
+\begin{itemize}
+    \item E.g. for text \& image processing (perception)
+    \item Biologically inspired by animal visual cortex
+    \item Neuron only connected to small region of neurons in layer below it, called filter/receptive field
+    \item Given layer can have many convolutional filters/kernels (each w/ same weights across whole layer)
+    \item Advantages: shift/translation invariant or space invariant
+    \item Bottom layers convolutional, top layers fully connected
+    \item Generally trained via supervised learning
+\end{itemize}
+
+\includegraphics[width=\columnwidth]{Media/cnn2.png}
+
+\subsection*{Convolution}
+
+\begin{align*}
+    h[m, n]=\sum_{k, l} g[k, l] f[m+k, n+l]
+\end{align*}
+
+\begin{center}
+\includegraphics[width=0.8\columnwidth]{Media/convlayer.PNG}
+\end{center}
+
+\begin{itemize}
+    \item Primary purpose is to extract features from input
+    \item Each filter yields new activation/feature map
+    \item Common: stride 1 and zero padding w/ $\frac{F-1}{2}$\\ (preserves size spatially)
+    \item Example: \textbf{10} $\mathbf{5\times5}$ filters applied to input volume $\mathbf{32\times32\times3}$ w/ \textbf{stride 1}, \textbf{pad 2}\\ $\implies$ output $\frac{32+2\cdot2-5}{1}+1=32$ i.e. $\mathbf{32\times32\times10}$\\
+    (Each filter has $5\cdot5\cdot3+1=76$ (1 for bias) params)
+\end{itemize}
+
+The convolution layer:
+\begin{itemize}
+    \item Accepts input volume of size $W_1\times H_1\times D_1$
+    \item Requires 4 hyperparams:
+    \begin{itemize}
+        \item $K$ - number of filters (commonly powers of 2)
+        \item $F$ - filters' spatial extent (commonly 1, 3 or 5)
+        \item $S$ - stride
+        \item $P$ - amount of zero padding
+    \end{itemize}
+    \item Produces volume of size $W_2\times H_2\times D_2$, where:
+    \begin{itemize}
+        \item $W_2=\left(W_1-F+2 P\right) / S+1$, $H_2$ analogous
+        \item $D_2=K$
+    \end{itemize}
+    \item W/ param sharing, it introduces $(F\cdot F\cdot D_1)\cdot K+K$ weights (incl. biases)
+    \item $1\times1(\times D_1)$ convolution layers useful to identify features across channels in input images
+
+    \begin{center}
+    \includegraphics[width=0.8\columnwidth]{Media/1x1convlayer.PNG}
+    \end{center}
+    
+    \item Brain/neuron view: activation map is $W_2\times H_2$ sheet of neuron outputs; all neurons share params \& have limited connections (receptive field)
+\end{itemize}
+
+\columnbreak
+
+\subsection*{Pooling/Subsampling/Downsampling}
+
+\begin{itemize}
+    \item Reduces dimensionality of feature map while retaining most important info (e.g. max, avg, sum, etc.)
+    \item Multiple convolution and pooling layers extract useful high-level features from images \& reduce feature dimension while aiming to make features invariant to scale \& translation
+    \item Accepts volume of size $W_1\times H_1\times D_1$
+    \item Produces volume of size $W_2\times H_2\times D_2$, where:
+    \begin{itemize}
+        \item $W_2=\left(W_1-F\right) / S+1$, $H_2$ analogous
+        \item $D_2=D_1$
+    \end{itemize}
+\end{itemize}
+
+\begin{center}
+\includegraphics[width=0.7\columnwidth]{Media/pooldownsampling.PNG}
+\end{center}
+
+\subsection*{Fully Connected Layer}
+
+\begin{itemize}
+    \item Traditional multilayer perception using softmax activation fn in output layer
+    \item High-level features output from preceding layers used to classify input image
+\end{itemize}
+
+\includegraphics[width=\columnwidth]{Media/fullyconnlayer.PNG}
+
+\subsection*{Foundational Concepts}
+
+\subsubsection*{Zero Padding}
+
+\begin{itemize}
+    \item Allow layer to have same width \& height as previous layer
+    \item $f_w$ \& $f_h$ are width \& height of receptive field
+    \item Neuron in row $i$ \& col $j$ of given layer is connected to outputs of neurons of previous layers in rows $i$ to $i+f_h-1$ and cols $j$ to $j+f_w-1$
+\end{itemize}
+
+%\includegraphics[width=0.7\columnwidth]{Media/zeropadding.PNG}
+
+\subsubsection*{Stride}
+
+\begin{itemize}
+    \item Connect large input layer to smaller layer by spacing out receptive fields (shift $s$ called ``stride'')
+    \item Dramatically reduces model complexity
+\end{itemize}
+
+%\includegraphics[width=0.5\columnwidth]{Media/stride.PNG}
+
+
+
+
+
+
+
+

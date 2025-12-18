@@ -1,0 +1,206 @@
+\columnbreak
+
+\section{Reinforcement Learning (RL)}
+
+\begin{itemize}
+    \item Idea: learning from interaction w/ an environment to achieve some long-term goal that is related to state of environment
+    \item Agent must be able to sense environment state \& take actions to influence it\\
+    \includegraphics[width=0.8\columnwidth]{Media/agent_env_interac.png}
+    \item Trade-off: exploration (select untested actions to discover reward-producing actions) vs. exploitation (refer past actions found to be effective)
+    \item Model-free methods learn only from trial-\&-error (don't learn/use model to predict future states and rewards for planning i.e. deciding course of action)
+\end{itemize}
+
+\subsection*{Main Elements}
+
+\subsubsection*{Policy $\pi_t$}
+
+\begin{itemize}
+    \item Stochastic rule by which agent selects actions as functions of states (tuned using experience from RL)
+    \item $\pi_t(a|s)$ is probability of taking action $a$ in state $s$
+    \item ``On-policy'' agent: learns only about policy being executed; ``off-policy'': learns different policy
+\end{itemize}
+
+\subsubsection*{Reward Signal $R_t$}
+
+\begin{itemize}
+    \item Provided as feedback from environment (guides agent to achieve goal) at each time step
+    \item RL agent's goal: maximize reward over long run
+    \item Credit assignment problem: how to assign credit for observed rewards given sequence of actions over time?
+    \item Reward design
+    \begin{itemize}
+        \item Hand-designed reward functions: black art
+        \item Learn rewards from demonstration by human expert (agent tunes to match demo)
+    \end{itemize}
+\end{itemize}
+
+\subsubsection*{Value Function $v_\pi\text{ or }q_\pi$}
+
+\begin{itemize}
+    \item Total reward agent can expect to accumulate over the future, starting in that state
+    \item Indicates long term gain (short term: reward)
+    \item Future rewards time-discounted w/ $\gamma\in[0,1]$
+    \item Action choices based on value judgements (high value preferred over high reward)
+\end{itemize}
+
+\subsection*{Finite Markov Decision Processes}
+
+\begin{itemize}
+    \item $\mathcal{S}$ - set of states (finite)
+    \item $\mathcal{A}$ - set of actions (finite)
+    \item $p(s^\prime|s,a)$ - state transition probabilities
+    \item $\gamma\in[0,1]$ - discount factor
+    \item $\mathcal{R}:S\times A\mapsto\mathbb{R}$ - reward function
+\end{itemize}
+
+\subsubsection*{Episodic vs. Continuing Tasks}
+
+\begin{itemize}
+    \item Episodic: agent-environment interaction happens in steps in each episode which ends in terminal state
+    \item Continuing: interaction continues without limit
+\end{itemize}
+
+\subsubsection*{Agent-Environment Interaction}
+
+\begin{itemize}
+    \item At each time step $t=\{0,1,\hdots,T\}$, agent receives representation of environment state $S_t\in\mathcal{S}$ \& selects action $A_t$ in set of available actions $A(S_t)$ given state
+    \item Agent selects action to maximize sum of discounted rewards in the future $G_t$ (return):
+    \begin{tiny}
+    \begin{align*}
+        G_t=R_{t+1}+\gamma R_{t+2}+\gamma^2 R_{t+3}+=\sum_{k=0}^{T-t-1} \gamma^k R_{t+k+1}
+    \end{align*}
+    \end{tiny}
+    \item One step later, agent receives numerical reward $R_t$ \& is in new state $S_{t+1}$
+    \item Probability of next state \& next reward:\\
+\begin{tiny}
+$p\left(s^{\prime},r|s,a\right)=\mathrm{P}\left(S_{t+1}=s^{\prime}, R_{t+1}=r \mid S_t=s, A_t=a\right)$
+\end{tiny}
+    $\implies$ state transition probability:\\
+    $p(s^\prime|s,a)=\sum_{r\in\mathbb{R}}p(s^\prime,r|s,a)$
+    \item Expected reward:
+    \begin{tiny}
+    \begin{align*}
+r(s, a)=\mathrm{E}\left[R_{t+1}|S_t=s, A_t=a\right]=\sum_{r \in \mathbb{R}} r \sum_{s^{\prime} \in S} p\left(s^{\prime}, r |s, a\right)
+    \end{align*}
+    \end{tiny}
+    \item State-value fn $v_\pi(s)$ - expected return starting in $s$ \& following policy $\pi$:
+    \begin{tiny}
+    \begin{align*}
+v_\pi(s)&=\mathrm{E}_\pi\left[G_t \mid S_t=s\right]=\mathrm{E}_\pi\left[\sum_{k=0}^{T-t-1} \gamma^k R_{t+k+1} \mid S_t=s\right]
+\end{align*}
+\end{tiny}
+\item Action-value fn $q_\pi(s,a)$ - expected return starting in $s$ \& taking action $a$ under policy $\pi$:
+\begin{tiny}
+\begin{align*}
+q_\pi(s, a)&=\mathrm{E}_\pi\left[G_t \mid S_t=s, A_t=a\right] \\
+&=\mathrm{E}_\pi\left[\sum_{k=0}^{T-t-1} \gamma^k R_{t+k+1} \mid S_t=s, A_t=a\right]
+\end{align*}
+\end{tiny}
+\end{itemize}
+
+\subsection*{Temporal Difference Learning}
+
+\begin{itemize}
+    \item Idea: update earlier estimate (of state-/action-value) based on how it differs from a later estimate
+    \item Given some experience following policy $\pi$, update estimate $V$ of $v_\pi$ for non-terminal states occurring in that experience
+    \item Addresses credit assignment problem
+\end{itemize}
+
+\subsubsection*{Update Rule for TD(0)}
+
+\begin{itemize}
+    \item Pseudocode:\\
+Input: the policy $\pi$ to be evaluated\\
+Alg param: step size $\alpha \in(0,1]$
+\begin{enumerate}
+    \item Initialize $v_\pi(s)$, for all $s \in \mathcal{S}^{+}$, arbitrarily except that $v_\pi$(terminal)$=0$
+    \item Loop for each episode:
+    \begin{enumerate}
+        \item Initialize $S$
+        \item Loop for each step of episode:
+        \begin{itemize}
+            \item $A_t \leftarrow$ action given by $\pi$ for $S_t$
+            \item Take action $A_t$, observe $R_{t+1}, S_{t+1}$
+            \item $v_\pi(S_t) \leftarrow v_\pi(S_t)+\hdots\\
+            \hdots\alpha(\underbrace{R_{t+1}+\gamma v_\pi\left(S_{t+1}\right)}_{\text{target}}-\underbrace{v_\pi(S_t)}_{\text{actual}})$\\
+$S_t \leftarrow S_{t+1}$
+        \end{itemize}
+    \end{enumerate}
+until $S$ is terminal
+\end{enumerate}
+\item Intuition: target output is more accurate than actual output b/c $R_{t+1}$ is known $\therefore$ move $v_\pi(S_t)$ in direction of target
+\end{itemize}
+
+\subsubsection*{Epsilon-Greedy Policy}
+    \begin{align*}
+        A_t=
+        \begin{cases}
+        \max q_\pi(s,a) & \text{w/ probability }1-\epsilon\\
+        \text{any }a\in\mathcal{A} & \text{w/ probability }\epsilon
+        \end{cases}
+    \end{align*}
+
+\subsubsection*{Q-Learning - Off-Policy TD Control}
+
+\begin{itemize}
+    \item Pseudocode:\\
+Alg param: step size $\alpha \in(0,1]$, small $\epsilon>0$
+\begin{enumerate}
+    \item Initialize $q^*_\pi(S_t,A_t)$, for all $s \in \mathcal{S}^{+}$, arbitrarily except that $v_\pi$(terminal)$=0$
+    \item Loop for each episode:
+    \begin{enumerate}
+        \item Initialize $S$
+        \item Loop for each step of episode:
+        \begin{itemize}
+            \item $A_t \leftarrow$ action given by $\pi$ (policy based on $q_\pi$ e.g. $\epsilon$-greedy) for $S_t$
+            \item Take action $A_t$, observe $R_{t+1}, S_{t+1}$
+            \item $q^*_\pi(S_t,A_t) \leftarrow q^*_\pi(S_t,A_t)+\hdots\\
+            \hdots\alpha(\underbrace{R_{t+1}+\gamma \max_a q^*_\pi(S_{t+1},a)}_{\text{target}}-\hdots\\ \hdots\underbrace{q^*_\pi(S_t,A_t)}_{\text{actual}})$\\
+$S_t \leftarrow S_{t+1}$
+        \end{itemize}
+    \end{enumerate}
+until $S$ is terminal
+\end{enumerate}
+\item Off-policy b/c updates not based on policy followed or actions taken (notice $A_{t+1}$ isn't used)
+\end{itemize}
+
+\subsubsection*{Fn Approximation in RL}
+
+\begin{itemize}
+    \item Goal: estimate optimal state-value fn $v^*_\pi(s)$ or action-value fn $q^*_\pi(s,a)$ using fn approximator $v_\pi(s;\vec{\Theta})$ or $q_\pi(s,a;\vec{\Theta})$, respectively
+    \item Fn approximator can be any supervised ML model $\to$ ``deep Q-network (DQN)'' (Q-learning w/ deep NN as fn approximator (``Q-network''))
+    \item Deep RL is when deep NN is used to approximate policy or a value fn
+\end{itemize}
+
+\subsubsection*{Q-Network (Training}
+
+\begin{itemize}
+    \item NN w/ separate output unit for each possible action (estimates $q_\pi$ for that action given the input state)
+    \item DQN is stable b/c it stores agent's data in experience replay memory so that it can be randomly sampled from different time steps
+    \item Aggregating over memory reduces non-stationarity \& decorrelates updates but limits methods to off-policy RL algs
+    \item Experience replay updates use more memory \& computation per real interaction than online updates, \& require off-policy learning algs that can update from data generated by an older policy
+    \item Pseudocode:
+    \begin{enumerate}
+    \item Init replay memory $D$ to capacity $N$
+    \item Init action-value fn $Q$ w/ random weights $\theta$
+    \item Init target action-value fn $\hat{Q}$ w/ weights $\theta^-=\theta$
+    \item Loop for each episode $1,\hdots, M$:
+    \begin{enumerate}
+        \item Init sequence $s_1=\{x_1\}$
+        \item Init preprocessed sequence $\phi_1=\phi(s_1)$
+        \item Loop for $t=1\hdots, T$:
+        \begin{enumerate}
+            \item W/ probability $\epsilon$ select random $a_t$, otherwise $a_t=\arg\max_aQ(\phi(s_t),a;\theta)$
+            \item Execute action $a_t$ in emulator \& observe reward $r_t$ \& image $x_{t+1}$
+            \item Set $s_{t+1}=s_t, a_t, x_{t+1}$\\ \& preprocess $\phi_{t+1}=\phi(s_{t+1})$
+            \item Store transition ($\phi_t, a_t, r_t, \phi_{t+1}$) in $D$
+            \item Sample random minibatch of transitions $(\phi_j, a_j, r_j, \phi_{j+1})$ from $D$
+            \item Set $y_j=\begin{cases}
+                r_j \text{, if episode done at $j+1$}\\
+                r_j+\gamma\max_{a'}\hat{Q}(\phi_{j+1}, a';\theta^-) %& \text{otherwise}
+            \end{cases}$
+            \item Fit $Q$ to $y_j$ (train network params $\theta$)
+            \item Every $C$ steps, set $\hat{Q}=Q$
+        \end{enumerate}
+    \end{enumerate}
+\end{enumerate}
+\end{itemize}

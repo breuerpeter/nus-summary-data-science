@@ -1,0 +1,46 @@
+\section{K-Means Clustering}
+
+\begin{itemize}
+    \item Unsupervised learning
+    \item Clustering of unlabelled data into $K$ clusters
+    \item Each cluster is defined by a centroid
+    \item Assigned cluster (centroid) has minimum squared distance to data
+    \begin{itemize}
+        \item Example: dataset $X=\{x_1, x_2\}$ with two centroids $c_a=\{x_{1,a}, x_{2,a}\}$, $c_b=\{x_{1,b}, x_{2,b}\}$
+        \item Sample $\{x_1^\prime, x_2^\prime\}$ assigned to cluster $a$ if:
+        \begin{align*}
+            (x_1^\prime-x_{1,a})^2+(x_2^\prime-x_{2,a})^2\\<(x_1^\prime-x_{1,b})^2+(x_2^\prime-x_{2,b})^2
+        \end{align*}
+        \item Simplify inequality to see if $x_1$ or $x_2$ has greater importance (small coefficient implies little importance)
+    \end{itemize}
+\end{itemize}
+
+\subsubsection*{Feature Scaling}
+
+\begin{itemize}
+    \item Standardize s.t. clustering independent of units
+    \begin{itemize}
+        \item $x_{\text{stand}}$ has zero mean \& unit variance\\
+        $x_{\text{stand}} = \frac{x-\Bar{x}}{\sigma_x}
+    \text{ where }\sigma_x = \sqrt{\frac{\sum_i(x_i-\Bar{x})^2}{N}$
+    \end{itemize}
+    \item Alternative: min-max scaling:\\
+    $x_{\text{mms}} = \frac{x-\Bar{x}}{x_\max-x_\min}\in[0,1]$
+\end{itemize}
+
+\subsubsection*{Model Evaluation}
+
+\begin{itemize}
+    \item Loss function (squared distance from cluster centroid) $\downarrow$ with $K\uparrow\ \notimplies$ good model\\ $\implies$ loss function can't be used for evaluation
+    \item Silhouette coefficient
+    \begin{itemize}
+    \item Performance measure for unlabelled data
+    \item Coefficient for a single sample:\\
+    $s = \frac{b-a}{\max(a,b)}\in[-1, 1]\ (\uparrow\text{ better)}$
+    \begin{itemize}
+        \item $a$ - mean distance b/w sample \& all other points in same cluster
+        \item $b$ - mean distance b/w sample \& all other points in nearest cluster
+    \end{itemize}
+    \item $b<a$ suggests that some clusters should be combined i.e. $K$ too large
+    \end{itemize}
+\end{itemize}

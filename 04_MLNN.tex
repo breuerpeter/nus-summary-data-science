@@ -1,0 +1,326 @@
+\section{Machine Learning}
+
+\subsection*{Building Blocks}
+
+\subsubsection*{Learning Model}
+
+\begin{itemize}
+    \item Reflects knowledge of relationship between inputs (features) \& output (target/label)
+\end{itemize}
+
+\subsubsection*{Loss Function}
+
+\begin{itemize}
+    \item Penalty for wrong prediction
+\end{itemize}
+
+\subsubsection*{Regularization}
+
+\begin{itemize}
+    \item Penalty for complex models to mitigate overfitting
+\end{itemize}
+
+\subsubsection*{Optimization Routine}
+
+\begin{itemize}
+    \item Find weights that minimize overall cost fn
+\end{itemize}
+
+\subsection*{Supervised Learning}
+
+\subsubsection*{General Optimization Problem}
+
+\begin{align*}
+    &\arg\min_{\boldsymbol{w}}\left[\text{Data-Loss}(\boldsymbol{w})+\lambda\cdot\text{Regularization}(\boldsymbol{w})\right]\\
+    &\begin{small}   \arg\min_{\boldsymbol{w}}C(\boldsymbol{w})=\arg\min_{\boldsymbol{w}}\left[\sum_{i=1}^mL(f(\boldsymbol{x}_i, \boldsymbol{w}), y_i)+\lambda R(\boldsymbol{w})\right]
+    \end{small}
+\end{align*}
+
+\vspace{-5px}
+
+\subsubsection*{Training}
+
+\begin{enumerate}
+    \item Init model params to (small) random values
+    \item Compute model output w/ these param values
+    \item Compare output to known target/label
+    \item Learning algorithm updates params to $\downarrow$ error
+    \item Process continues until error sufficiently small (stopping criterion met)
+\end{enumerate}
+
+\subsubsection*{Gradient Descent (GD)}
+
+\begin{itemize}
+    \item Idea: Negated gradient of cost fn $\nabla_{\boldsymbol{w}}C(\boldsymbol{w})$ is direction at $\boldsymbol{w}$ where cost $C$ is decreasing fastest
+    \item Convergence criteria:
+    \begin{itemize}
+        \item Max \# iterations $k$
+        \item Check if change in $C$ or $\boldsymbol{w}$ is below threshold
+    \end{itemize}
+    \item Can only find local minimum
+    \item Learning rate $\eta$
+    \begin{itemize}
+        \item Too small $\rightarrow$ slow convergence
+        \item Too large $\rightarrow$ unstable
+    \end{itemize}
+    \item Pseudocode:\\
+    \linebreak
+    \includegraphics[width=0.6\columnwidth]{Media/gd_alg.png}
+\end{itemize}
+
+\vspace{-5px}
+
+\subsubsection*{Smooth Nonlinear Units}
+
+\begin{itemize}
+    \item Network input $\text{net}_j = \sum_i\boldsymbol{w}_{ij}y_i,\ y_j = g(\text{net}_j)$
+    \item Popular choices for activation fn $g$:
+    \begin{itemize}
+        \item Logistic/sigmoid fn:\\
+        $g(x)=\frac{1}{1+e^{-x}}, g'(x)=g(x)(1-g(x))$
+        \item Hyperbolic tangent fn:\\
+        $g(x)=\tanh(x), g'(x)=\frac{1}{\cosh^2(x)}$
+    \end{itemize}
+\end{itemize}
+
+\vspace{-5px}
+
+\subsubsection*{Backpropagation (BP)}
+
+\begin{itemize}
+    \item Idea: update weights from back to front of NN according to GD: $\Delta\boldsymbol{w}_{ij} = -\eta\frac{\partial E}{\partial \boldsymbol{w}_{ij}}$
+    \item Cost fn: sum-squared error $E = \frac{1}{2}\sum_k(d_k-y_k)^2$
+    \item Output node $k$: \begin{tiny}$\frac{\partial E}{\partial w_{jk}}=\delta_ky_j,\delta_k=(y_k-d_k)g'(\mathrm{net}_k)$\end{tiny}
+    \item Hidden node $j$: \begin{tiny}$\frac{\partial E}{\partial w_{ij}}=\delta_jy_i,\delta_j=\sum_k(\delta_kw_{jk})g'(\mathrm{net}_j)$\end{tiny}
+    \item Chain rule: $\frac{\partial E}{\partial w} = \underbrace{\frac{\partial E}{\partial y}\cdot\frac{\partial y}{\partial \text{net}}}_{=\frac{\partial E}{\partial \text{net}}=:\delta}\cdot\frac{\partial \text{net}}{\partial w}$
+\end{itemize}
+
+\section{Multi-Layer Neural Networks}
+
+\begin{itemize}
+\item Deep NN: 10+ hidden layers
+\item Large networks needs large training dataset (can be costly to label), training may be very slow \& complex models prone to overfitting
+\end{itemize}
+
+\subsection*{Perceptrons}
+
+\begin{itemize}
+    \item Layer of linear Threshold Units (LTUs)
+    \item Only consists of input \& output layer
+\end{itemize}
+
+\begin{itemize}
+    \item Single artificial neuron/LTU (node $j$):\\
+    \includegraphics[width=0.95\columnwidth]{Media/neuron.png}
+\end{itemize}
+
+\columnbreak
+
+\subsubsection*{Multi-Layer Perceptron (MLP)}
+Example:\\
+\includegraphics[width=\columnwidth]{Media/mlp.png}
+
+\subsubsection*{Unstable Gradients}
+\begin{itemize}
+\item Vanishing gradients problem:\\
+BP: gradients $\downarrow$ for lower layers$\implies$ weights virtually unchanged (no good solution found)
+\item Exploding gradients problem:\\
+BP: gradients $\uparrow$ for lower layers$\implies$ weights large (algorithm diverges)
+\item Methods: proper weights initialization, non-saturating activation fns e.g. (leaky) ReLU, BN
+\end{itemize}
+
+\subsubsection*{Batch Normalization (BN)}
+\begin{itemize}
+\item Idea: capture statistics of inputs in mini-batches $B$, normalize the inputs, apply scale factor \& offset
+\item Works well only for feedforward network training (BN changes characteristics of sequential data for RNN)
+\item Zero-center \& normalize each input, then scale \& shift result using two new param vectors per layer
+\item Model learns param vectors (scaling $\gamma$ \& offset $\beta$) 
+\item Provides regularization effect
+\item \# params in BN layer: 4$\cdot$num\_features\\
+(mean \& SD non-trainable but estimated using exponential moving average)
+\end{itemize}
+
+\begin{tiny}
+\begin{align*}
+\boldsymbol{\mu}_B&=\frac{1}{m_B} \sum_{i=1}^{m_B} \mathbf{x}^{(i)}\\
+\boldsymbol{\sigma}_B^2&=\frac{1}{m_B} \sum_{i=1}^{m_B}\left(\mathbf{x}^{(i)}-\boldsymbol{\mu}_B\right)^2\\
+\widehat{\mathbf{x}}^{(i)}&=\frac{\mathbf{x}^{(i)}-\boldsymbol{\mu}_B}{\sqrt{\boldsymbol{\sigma}_B^2+\varepsilon}}\\
+\mathbf{z}^{(i)}&=\boldsymbol{\gamma} \otimes \widehat{\mathbf{x}}^{(i)}+\boldsymbol{\beta}
+\end{align*}
+\end{tiny}
+
+\begin{itemize}
+\item $\boldsymbol{\mu}_B$ - vector of input means (evaluated over $B$)
+\item $\boldsymbol{\sigma}_B^2$ - vector of input variances (evaluated over $B$)
+\item $m_B$ - \# instances in $B$
+\item $\hat{\boldsymbol{x}}^{(i)}$ - vector of zero-centered \& normalized inputs for instance $i$ 
+\item $\gamma$ - vector w/ one scale param per input for a layer
+\item $\beta$ - vector w/ one offset param per input for a layer
+\item $\epsilon$ - smoothing term ($\approx 10^{-5}$) to avoid $\div 0$
+\item $\boldsymbol{z}^{(i)}$ - rescaled \& shifted inputs (output of BN)
+\end{itemize}
+
+\columnbreak
+
+\subsubsection*{Layer Normalization (LN)}
+\begin{itemize}
+\item Normalizes across layer inputs dimension (compared to batch dimension) $\implies$ captures statistics across inputs at single time step
+\item Advantage: can compute mean \& SD at each time step, independently for each instance ($\implies$ behaves same way during training \& testing)
+\item Per layer $l$ mean \& SD:
+\begin{tiny}
+   \begin{align*}
+    \mu^l&=\frac{1}{H} \sum_{i=1}^H a_i^l\\
+    \sigma^l&=\sqrt{\frac{1}{H} \sum_{i=1}^H\left(a_i^l-\mu^l\right)^2}\\
+    \bar{a}_i^l&=\frac{g_i^l}{\sigma_i^l}\left(a_i^l-\mu_i^l\right)+b_i^l
+    \end{align*} 
+\end{tiny}
+\end{itemize}
+
+For RNNs:
+
+\begin{tiny}
+\begin{align*}
+    \boldsymbol{a}^t&=W_{hh}h^{t-1}+W_{xh}\boldsymbol{x}^t\\
+    \boldsymbol{h}^t&=f\left(\frac{\boldsymbol{g}}{\sigma^t}\odot(\boldsymbol{a}^t-\mu^t)+\boldsymbol{b}\right)\\
+    \mu^t&=\frac{1}{H} \sum_{i=1}^H a_i^t\\
+    \sigma^t&=\sqrt{\frac{1}{H} \sum_{i=1}^H\left(a_i^t-\mu^t\right)^2}
+\end{align*}
+\end{tiny}
+
+\subsection*{Regularization}
+\begin{itemize}
+\item Deep NNs can fit huge variety of complex datasets i.e. low bias, high variance
+\item Great flexibility means prone to overfitting training set $\therefore$ regularization needed
+\end{itemize}
+
+\subsubsection*{Dropout}
+\begin{itemize}
+\item Avoid overfitting by ignoring certain neurons at every training step
+\item Hyperparam $p$ (dropout rate) is probability of a neuron (excluding output neurons) to be ignored in this step\\
+$p=\begin{cases}20-30\% & \text{RNNs}\\40-50\% & \text{convolutional NNs (CNNs)}\end{cases}$
+\end{itemize}
+
+\section*{Recurrent Neural Networks}
+
+\begin{itemize}
+\item Output of recurrent neuron at time step $t$ is fn of current input \& past internal state (``memory'') i.e. fn of all past inputs since time $t=0$
+\item \# params in single fully-connected RNN layer:\\
+\begin{small}
+    (num\_features$+$num\_units)$\cdot$num\_units$+$num\_units
+\end{small}
+\item \# params in output layer:\\
+\begin{small}
+    output\_channel\_num$\cdot$(input\_channel\_num$+$1)
+\end{small}
+\item Input \& output sequence types:
+\end{itemize}
+
+\begin{minipage}[b]{0.5\columnwidth}
+    \centering
+    Seq-to-seq\\
+    \includegraphics[width=\columnwidth]{Media/seq2seq.png}
+\end{minipage} 
+\begin{minipage}[b]{0.4\columnwidth}
+    \centering
+    Seq-to-vector\\
+    \includegraphics[width=\columnwidth]{Media/seq2vec.png}
+\end{minipage} 
+\begin{minipage}[b]{0.4\columnwidth}
+    \centering
+    Vector-to-seq\\
+    \includegraphics[width=\columnwidth]{Media/vec2seq.png}
+\end{minipage}
+\begin{minipage}[b]{0.5\columnwidth}
+    \centering
+    Enconder-decoder\\
+    \includegraphics[width=\columnwidth]{Media/encdec.png}
+\end{minipage}
+
+\vspace{-10px}
+
+\subsubsection*{Back Propagation Throught Time (BPTT)}
+
+\begin{tiny}
+\begin{align*}
+\mathbf{y}_{(t)}&=\phi\left(\mathbf{W}_x^{\top} \mathbf{x}_{(t)}+\mathbf{W}_y^{\top} \mathbf{y}_{(t-1)}+\mathbf{b}_y\right)\\
+\mathbf{Y}_{(t)}&=\phi\left(\mathbf{X}_{(t)}\mathbf{W}_x+\mathbf{Y}_{(t-1)}\mathbf{W}_y+\mathbf{b}_y\right)\\&= 
+\phi\left(
+\begin{bmatrix}
+\mathbf{X}_{(t)} & \mathbf{Y}_{(t-1)}
+\end{bmatrix}\mathbf{W}+\mathbf{b}_y
+\right)\\
+\mathbf{o}&=\mathrm{softmax}(\mathbf{W}_{oy}^\top\mathbf{y}_{(T)}+\mathbf{b}_o)\\
+    \frac{\partial E}{\partial \boldsymbol{W}_y}&=\sum_{i=1}^T\frac{\partial E}{\partial \mathbf{o}}\cdot\frac{\partial \mathbf{o}}{\partial \mathbf{y}_{(i)}}\cdot\frac{\partial \mathbf{y}_{(i)}}{\partial \boldsymbol{W}_y}\\
+    \frac{\partial E}{\partial \boldsymbol{W}_x}&=\sum_{i=1}^T\frac{\partial E}{\partial \mathbf{o}}\cdot\frac{\partial \mathbf{o}}{\partial \mathbf{y}_{(i)}}\cdot\frac{\partial \mathbf{y}_{(i)}}{\partial \boldsymbol{W}_x}\\
+    \frac{\partial E}{\partial \boldsymbol{W}_{oy}}&=\frac{\partial E}{\partial \mathbf{o}}\cdot\frac{\partial \mathbf{o}}{\partial \boldsymbol{W}_{oy}}
+\end{align*}
+
+\end{tiny}
+
+\subsection*{Deep RNN}
+Deep RNN (left) unrolled through time (right):\\
+\includegraphics[width=0.8\columnwidth]{Media/deeprnn.png}
+
+\subsection*{Long Short Term Memory (LSTM)}
+\begin{itemize}
+\item Prevent RNN state from containing no trace of first/old inputs (when input sequence is long)
+\item NN learns what to store in cell state $\boldsymbol{c}_t$, what to discard, \& what to read from it for next step
+\item Unstable gradients problem solved
+\begin{itemize}
+\item Unique additive gradient structure includes direct access to forget gate's activations
+\end{itemize}
+\item \# params in LSTM layer:\\
+\begin{small}  
+    4$\cdot$((num\_features+num\_units)$\cdot$num\_units+num\_units)
+\end{small}
+\end{itemize}
+
+\includegraphics[width=\columnwidth]{Media/lstm.png}
+\begin{itemize}
+\item Forget gate $\boldsymbol{f}$ - which parts to erase from state $\boldsymbol{c}$
+\item Input gate $\boldsymbol{i}$ - which parts of $\boldsymbol{g}$ to add to state
+\item Output gate $\boldsymbol{o}$ - which parts of state to output
+\item Equations:
+\begin{tiny}
+\begin{align*}
+\mathbf{i}_{(t)} & =\sigma\left(\mathbf{W}_{x i}^{\top} \mathbf{x}_{(t)}+\mathbf{W}_{h i}^{\top} \mathbf{h}_{(t-1)}+\mathbf{b}_i\right) \\
+\mathbf{f}_{(t)} & =\sigma\left(\mathbf{W}_{x f}^{\top} \mathbf{x}_{(t)}+\mathbf{W}_{h f}^{\top} \mathbf{h}_{(t-1)}+\mathbf{b}_f\right) \\
+\mathbf{o}_{(t)} & =\sigma\left(\mathbf{W}_{x o}^{\top} \mathbf{x}_{(t)}+\mathbf{W}_{h o}^{\top} \mathbf{h}_{(t-1)}+\mathbf{b}_o\right) \\
+\mathbf{g}_{(t)} & =\tanh \left(\mathbf{W}_{x g}^{\top} \mathbf{x}_{(t)}+\mathbf{W}_{h g}^{\top} \mathbf{h}_{(t-1)}+\mathbf{b}_g\right) \\
+\mathbf{c}_{(t)} & =\mathbf{f}_{(t)} \otimes \mathbf{c}_{(t-1)}+\mathbf{i}_{(t)} \otimes \mathbf{g}_{(t)} \\
+\mathbf{y}_{(t)} & =\mathbf{h}_{(t)}=\mathbf{o}_{(t)} \otimes \tanh \left(\mathbf{c}_{(t)}\right)
+\end{align*}
+\end{tiny}
+\end{itemize}
+
+\begin{itemize}
+    \item $\mathbf{W}_{xi}$, $\mathbf{W}_{xf}$, $\mathbf{W}_{xo}$, $\mathbf{W}_{xg}$ - weight matrices connecting to input vector $\mathbf{x}_{(t)}$
+    \item $\mathbf{W}_{hi}$, $\mathbf{W}_{hf}$, $\mathbf{W}_{ho}$, $\mathbf{W}_{hg}$ - weight matrices connecting to previous short-term state vector $\mathbf{h}_{(t-1)}$
+    \item $\mathbf{b}_{i}$, $\mathbf{b}_{f}$, $\mathbf{b}_{o}$, $\mathbf{b}_{g}$ - bias vectors
+\end{itemize}
+
+\subsection*{Gated Recurrent Unit (GRU)}
+
+\begin{center}
+\includegraphics[width=0.7\columnwidth]{Media/grucell.png}
+\end{center}
+
+\begin{itemize}
+\item Simplified version of LSTM:
+\begin{itemize}
+\item Both state vectors merged into single one $\boldsymbol{h}_{(t)}$
+\item Single gate controller $\boldsymbol{z}_{(t)}$ controls both forget- \& input gate (output 1 opens forget gate \& closes input gate \& opposite for output 0)
+\item No output gate (full state output every time step)
+\item New gate controller $\boldsymbol{r}_{(t)}$ to control which part of previous state shown to main layer $\boldsymbol{g}_{(t)}$
+\end{itemize}
+\begin{tiny}
+\begin{align*}
+\mathbf{z}_{(t)} & =\sigma\left(\mathbf{W}_{x z}^{\top} \mathbf{x}_{(t)}+\mathbf{W}_{h z}^{\top} \mathbf{h}_{(t-1)}+\mathbf{b}_z\right) \\
+\mathbf{r}_{(t)} & =\sigma\left(\mathbf{W}_{x r}^{\top} \mathbf{x}_{(t)}+\mathbf{W}_{h r}^{\top} \mathbf{h}_{(t-1)}+\mathbf{b}_r\right) \\
+\mathbf{g}_{(t)} & =\tanh \left(\mathbf{W}_{x g}^{\top} \mathbf{x}_{(t)}+\mathbf{W}_{h g}^{\top}\left(\mathbf{r}_{(t)} \otimes \mathbf{h}_{(t-1)}\right)+\mathbf{b}_g\right) \\
+\mathbf{h}_{(t)} & =\mathbf{z}_{(t)} \otimes \mathbf{h}_{(t-1)}+\left(1-\mathbf{z}_{(t)}\right) \otimes \mathbf{g}_{(t)}
+\end{align*}
+\end{tiny}
+\end{itemize}
+
+

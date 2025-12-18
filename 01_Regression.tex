@@ -1,0 +1,99 @@
+\section{Regression}
+
+\begin{itemize}
+    \item Linear regression:\\
+    $\hat{y} = \beta_0+\beta_1x_1+\beta_2x_2+\hdots+\beta_Kx_K$
+\end{itemize}
+
+\begin{itemize}
+    \item Polynomial regression:\\
+    $\hat{y} = \beta_0+\beta_1x+\beta_2x^2+\hdots+\beta_Kx^K$
+\end{itemize}
+
+\begin{itemize}
+    \item Absolute (Percentage) Error:\\
+    $\mathrm{AE}_i = |y_i - \hat{y}|$\\
+    $\mathrm{APE}_i = \frac{\mathrm{AE}_i}{y_i}\cdot 100\%$
+\end{itemize}
+
+\begin{itemize}
+    \item (Mean) Squared Error\\
+    $\mathrm{SE}_i = (y_i - \hat{y})^2$\\
+    $\mathrm{MSE} = \frac{1}{N}\sum_{i=1}^{N}\mathrm{SE}_i$
+\end{itemize}
+
+\begin{itemize}
+    \item Coefficient of Determination/R-Squared:
+    \begin{align*}
+    &\mathrm{R}^2 = 1-\frac{\sum_{i=1}^{N}\mathrm{SE}_i}{\sum_{i=1}^{N}(y_i-\Bar{y})^2} = 1-\frac{N\cdot \mathrm{MSE}}{\sum_{i=1}^{N}(y_i-\Bar{y})^2}\\
+    &\text{where $\Bar{y}$ denotes the mean}
+\end{align*}
+    \item MSE $\downarrow\ \Longleftrightarrow R^2\uparrow$
+\end{itemize}
+
+\subsection*{Ridge Regression}
+
+\begin{align*}
+    \text{Loss} = \sum_{i=1}^{N}\mathrm{SE}_i+\alpha\sum_{j\geq1}\beta_j^2
+\end{align*}
+
+\begin{itemize}
+    \item Balance between model fit \& model complexity (addresses issue of overfitting)
+    \item Penalty on model coefficients
+    \item Determine $\alpha$ using (leave-one-out) CV:
+    \begin{enumerate}
+        \item Remove one data
+        \item Fit model using remaining data
+        \item Test model using removed data
+        \item Repeat the above for the other data
+    \end{enumerate}
+\end{itemize}
+
+\subsection*{Support Vector Regression (SVR)}
+
+\begin{align*}
+\text{Loss} = 
+    C\cdot\sum_{i=1}^{N}\max(0, \mathrm{AE}_i-\epsilon)+\frac{1}{2}\sum_{j\geq1}\beta_j^2
+\end{align*}
+\begin{itemize}
+    \item Absolute errors $<\epsilon$ are ignored
+    \item Considers AE instead of SE
+    \item Regularization based on hyperparameter $C$:
+    \begin{itemize}
+        \item $C\downarrow\implies$ regularization strength $\uparrow$\\ (less prone to overfitting)
+    \end{itemize}
+\end{itemize}
+
+\subsection*{Decision Tree Regression}
+
+\begin{itemize}
+    \item Structured into root, interior \& leaf nodes
+    \item Branches represent decision rules
+    \item Leaf nodes represent possible outcomes
+    \item There are different variants (MSE, MAE)
+    \item Data is split (nodes have mean/median of data subset) at every level
+    \item Train MSE $\downarrow$ w/ more nodes (higher max depth or min leaf nodes)
+    \columnbreak
+    \item Example:\\
+\end{itemize}
+
+\includegraphics[width=\columnwidth]{Media/decisiontree_data.png}
+\begin{center}
+\includegraphics[width=0.6\columnwidth]{Media/decisiontree.png}
+\end{center}
+
+\subsection*{Non-Numerical Data}
+
+\subsubsection*{Nominal Variables}
+\begin{itemize}
+    \item Categorical (values not related)
+    \item Encoded using ``One-Hot Encoder''
+\end{itemize}
+
+\subsubsection*{Ordinal Variables}
+\begin{itemize}
+    \item Have values w/ ranked ordering
+    \item Encoded using ``Ordinal Encoder''
+\end{itemize}
+
+
